@@ -1,29 +1,19 @@
-export type Emotion =
-  | "admiration"
-  | "joy"
-  | "calm"
-  | "confusion"
-  | "frustration"
-  | "anger";
-
-export interface CoinEntry {
-  date: string;
+export interface Holding {
   person: string;
-  amount: number;
-  reason: string;
+  coins: number;
 }
 
-export interface EmotionEntry {
+/** One Google Forms response. No name is stored. */
+export interface FeelingEntry {
+  date: string; // YYYY-MM-DD
+  feeling: string;
+}
+
+export interface ValuePoint {
   date: string;
-  person: string;
-  emotion: Emotion;
+  value: number;
+  /** Fractional change from the previous point, e.g. 0.03 = +3%. */
+  change: number;
 }
 
 export type Trend = "rising" | "steady" | "falling";
-
-export interface Standing {
-  person: string;
-  balance: number;
-  trend: Trend;
-  score: number;
-}

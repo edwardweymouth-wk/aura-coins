@@ -1,7 +1,7 @@
 # Aura Coins
 
-Static site that shows who holds aura coins at Workiva and whether each
-person's aura is rising, steady, or falling.
+Static site for one made-up coin. People at Workiva hold coins. The coin's
+value moves each day based on how people say they feel.
 
 Stack: TypeScript, React, Vite, Vitest, oxlint, oxfmt, pnpm. Deploys to GitHub Pages.
 
@@ -16,22 +16,28 @@ pnpm build
 
 ## Data
 
-The site reads `data/coins.json` and `data/emotions.json`.
-The deploy workflow refreshes them hourly from a Google Sheet.
+Two Google Sheets feed the site. The deploy workflow refreshes them hourly into
+`data/holdings.json` and `data/feelings.json`.
 
-| Tab      | Columns                              |
-| -------- | ------------------------------------ |
-| coins    | `date`, `person`, `amount`, `reason` |
-| emotions | `date`, `person`, `emotion`          |
+| Sheet                             | Columns            |
+| --------------------------------- | ------------------ |
+| Holdings (kept by hand)           | `person`, `coins`  |
+| Feelings (Google Forms responses) | timestamp, feeling |
 
-`emotion` is one of: admiration, joy, calm, confusion, frustration, anger.
+The form stores no name. Use a dropdown or short text for the feeling.
 
-Setup: publish each tab as CSV (File > Share > Publish to web). Set repo
-variables `COINS_CSV_URL` and `EMOTIONS_CSV_URL`. Run `pnpm sync-data` with
+Setup: publish each sheet as CSV (File > Share > Publish to web). Set repo
+variables `HOLDINGS_CSV_URL` and `FEELINGS_CSV_URL`. Run `pnpm sync-data` with
 those variables to refresh locally.
 
-## Trend rule
+## Value algorithm
 
-`score = coin change over 7 days + 5 x mean emotion score over 7 days`.
-Above 5 is rising. Below -5 is falling. Otherwise steady.
-Logic: `src/standings.ts`.
+Code: `src/coinValue.ts`. The coin starts at 100.
+
+1. For each day, every feeling gets a weight in [-1, 1]. A seeded random
+   generator makes it. The seed is the date plus the feeling. The same feeling
+   gets a different weight each day. Every visitor sees the same result.
+2. The day's change is the mean weight of that day's responses times 10%.
+3. The value compounds: `value = value x (1 + change)`.
+4. Days with no responses leave the value unchanged.
+5. A person's worth is `coins x value`.

@@ -31,3 +31,10 @@ td {
 .steady {
   color: #9a9ab5;
 }
+.price {
+  margin: 1.5rem 0;
+}
+.value {
+  font-size: 3rem;
+  font-weight: 700;
+}

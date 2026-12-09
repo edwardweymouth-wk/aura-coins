@@ -1,38 +1,72 @@
-// Pulls two published Google Sheet tabs (CSV) into data/*.json.
-// Env: COINS_CSV_URL, EMOTIONS_CSV_URL. Columns match the JSON keys.
+// Pulls two published Google Sheets (CSV) into data/*.json.
+// HOLDINGS_CSV_URL: columns person, coins.
+// FEELINGS_CSV_URL: Google Forms responses. Column 1 is the timestamp,
+// column 2 is the feeling. Any name column is dropped.
 import { writeFile } from "node:fs/promises";
 
-function parseCsv(text: string): Record<string, string>[] {
-  const [header, ...rows] = text.trim().split(/\r?\n/);
-  const keys = header!.split(",").map((k) => k.trim());
-  return rows.map((row) => {
-    const cells = row.split(",");
-    return Object.fromEntries(keys.map((k, i) => [k, cells[i]?.trim() ?? ""]));
-  });
+function parseCsv(text: string): string[][] {
+  const rows: string[][] = [];
+  let row: string[] = [];
+  let cell = "";
+  let quoted = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i]!;
+    if (quoted) {
+      if (c === '"' && text[i + 1] === '"') {
+        cell += '"';
+        i++;
+      } else if (c === '"') quoted = false;
+      else cell += c;
+    } else if (c === '"') quoted = true;
+    else if (c === ",") {
+      row.push(cell);
+      cell = "";
+    } else if (c === "\n" || c === "\r") {
+      if (c === "\r" && text[i + 1] === "\n") i++;
+      row.push(cell);
+      rows.push(row);
+      row = [];
+      cell = "";
+    } else cell += c;
+  }
+  if (cell || row.length) rows.push([...row, cell]);
+  return rows.filter((r) => r.some((x) => x.trim()));
 }
 
-async function pull(
-  envName: string,
-  out: string,
-  map: (r: Record<string, string>) => unknown,
-) {
+/** Accepts Forms "M/D/YYYY H:MM:SS" or ISO and returns YYYY-MM-DD. */
+function toIsoDate(stamp: string): string {
+  const us = stamp.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+  if (us)
+    return `${us[3]}-${us[1]!.padStart(2, "0")}-${us[2]!.padStart(2, "0")}`;
+  const iso = stamp.match(/^\d{4}-\d{2}-\d{2}/);
+  if (iso) return iso[0];
+  throw new Error(`Unreadable date: ${stamp}`);
+}
+
+async function fetchRows(envName: string): Promise<string[][]> {
   const url = process.env[envName];
   if (!url) throw new Error(`${envName} is not set`);
   const res = await fetch(url);
   if (!res.ok) throw new Error(`${envName}: HTTP ${res.status}`);
-  const rows = parseCsv(await res.text()).map(map);
-  await writeFile(out, `${JSON.stringify(rows, null, 2)}\n`);
-  console.log(`${out}: ${rows.length} rows`);
+  return parseCsv(await res.text()).slice(1); // drop header
 }
 
-await pull("COINS_CSV_URL", "data/coins.json", (r) => ({
-  date: r["date"],
-  person: r["person"],
-  amount: Number(r["amount"]),
-  reason: r["reason"],
-}));
-await pull("EMOTIONS_CSV_URL", "data/emotions.json", (r) => ({
-  date: r["date"],
-  person: r["person"],
-  emotion: r["emotion"],
-}));
+async function save(out: string, data: unknown[]) {
+  await writeFile(out, `${JSON.stringify(data, null, 2)}\n`);
+  console.log(`${out}: ${data.length} rows`);
+}
+
+await save(
+  "data/holdings.json",
+  (await fetchRows("HOLDINGS_CSV_URL")).map(([person, coins]) => ({
+    person: person!.trim(),
+    coins: Number(coins),
+  })),
+);
+await save(
+  "data/feelings.json",
+  (await fetchRows("FEELINGS_CSV_URL")).map(([stamp, feeling]) => ({
+    date: toIsoDate(stamp!),
+    feeling: feeling!.trim().toLowerCase(),
+  })),
+);
