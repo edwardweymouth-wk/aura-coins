@@ -37,20 +37,31 @@ export function feelingWeight(date: string, feeling: string): number {
   return rand() * 2 - 1;
 }
 
-/** Mean feeling weight of one day's responses, scaled to a coin value change. */
-export function dailyChange(date: string, feelings: string[]): number {
-  if (feelings.length === 0) return 0;
+export const DEFAULT_INTENSITY = 5;
+
+/** Intensity 1-10 scales a response's weight from 0.1 to 1. */
+function intensityFactor(intensity: number | undefined): number {
+  const n = Math.min(10, Math.max(1, intensity ?? DEFAULT_INTENSITY));
+  return n / 10;
+}
+
+/** Mean intensity-scaled feeling weight of one day's responses, as a coin value change. */
+export function dailyChange(date: string, entries: FeelingEntry[]): number {
+  if (entries.length === 0) return 0;
   const mean =
-    feelings.reduce((sum, f) => sum + feelingWeight(date, f), 0) /
-    feelings.length;
+    entries.reduce(
+      (sum, e) =>
+        sum + feelingWeight(date, e.feeling) * intensityFactor(e.intensity),
+      0,
+    ) / entries.length;
   return mean * MAX_DAILY_MOVE;
 }
 
 /** Coin value history: one point per day that has at least one response. */
 export function buildHistory(entries: FeelingEntry[]): ValuePoint[] {
-  const byDate = new Map<string, string[]>();
-  for (const { date, feeling } of entries) {
-    byDate.set(date, [...(byDate.get(date) ?? []), feeling]);
+  const byDate = new Map<string, FeelingEntry[]>();
+  for (const entry of entries) {
+    byDate.set(entry.date, [...(byDate.get(entry.date) ?? []), entry]);
   }
   let value = START_VALUE;
   return [...byDate.keys()].sort().map((date) => {

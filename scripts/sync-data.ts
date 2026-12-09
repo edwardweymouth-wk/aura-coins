@@ -1,7 +1,7 @@
 // Pulls two published Google Sheets (CSV) into data/*.json.
 // HOLDINGS_CSV_URL: columns person, coins.
 // FEELINGS_CSV_URL: Google Forms responses. Column 1 is the timestamp,
-// column 2 is the feeling. Any name column is dropped.
+// column 2 is the feeling, column 3 is the 1-10 intensity.
 import { writeFile } from "node:fs/promises";
 
 function parseCsv(text: string): string[][] {
@@ -65,8 +65,9 @@ await save(
 );
 await save(
   "data/feelings.json",
-  (await fetchRows("FEELINGS_CSV_URL")).map(([stamp, feeling]) => ({
+  (await fetchRows("FEELINGS_CSV_URL")).map(([stamp, feeling, intensity]) => ({
     date: toIsoDate(stamp!),
     feeling: feeling!.trim().toLowerCase(),
+    ...(intensity?.trim() && { intensity: Number(intensity) }),
   })),
 );

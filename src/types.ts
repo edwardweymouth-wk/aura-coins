@@ -7,6 +7,8 @@ export interface Holding {
 export interface FeelingEntry {
   date: string; // YYYY-MM-DD
   feeling: string;
+  /** 1-10 from the form. Missing means the default of 5. */
+  intensity?: number;
 }
 
 export interface ValuePoint {

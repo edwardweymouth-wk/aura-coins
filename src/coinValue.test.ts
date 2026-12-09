@@ -28,9 +28,22 @@ describe("feelingWeight", () => {
 describe("dailyChange", () => {
   it("is zero with no responses and bounded otherwise", () => {
     expect(dailyChange("2026-12-01", [])).toBe(0);
-    expect(
-      Math.abs(dailyChange("2026-12-01", ["happy", "tired"])),
-    ).toBeLessThanOrEqual(MAX_DAILY_MOVE);
+    const day = "2026-12-01";
+    const entries = [
+      { date: day, feeling: "happy" },
+      { date: day, feeling: "tired" },
+    ];
+    expect(Math.abs(dailyChange(day, entries))).toBeLessThanOrEqual(
+      MAX_DAILY_MOVE,
+    );
+  });
+
+  it("scales a response by intensity", () => {
+    const day = "2026-12-01";
+    const at = (intensity?: number) =>
+      dailyChange(day, [{ date: day, feeling: "happy", intensity }]);
+    expect(at(10)).toBeCloseTo(at(2) * 5);
+    expect(at()).toBeCloseTo(at(10) / 2);
   });
 });
 
