@@ -13,6 +13,8 @@ export interface FeelingEntry {
 
 export interface ValuePoint {
   date: string;
+  /** Number of form responses that day. */
+  responses: number;
   value: number;
   /** Fractional change from the previous point, e.g. 0.03 = +3%. */
   change: number;

@@ -1,1 +1,6 @@
-[{ "person": "Soren", "coins": 1 }]
+[
+  {
+    "person": "Soren Thompson",
+    "coins": 1
+  }
+]

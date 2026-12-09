@@ -57,18 +57,30 @@ export function dailyChange(date: string, entries: FeelingEntry[]): number {
   return mean * MAX_DAILY_MOVE;
 }
 
-/** Coin value history: one point per day that has at least one response. */
-export function buildHistory(entries: FeelingEntry[]): ValuePoint[] {
+/**
+ * Adds one point per finished day (date < today) that is newer than the last
+ * point in `history`. Existing points never change, so the history stays fixed
+ * even if the algorithm is tuned or the sheet is edited later.
+ */
+export function extendHistory(
+  history: ValuePoint[],
+  entries: FeelingEntry[],
+  today: string,
+): ValuePoint[] {
+  const lastDate = history.at(-1)?.date;
   const byDate = new Map<string, FeelingEntry[]>();
   for (const entry of entries) {
+    if (entry.date >= today || (lastDate && entry.date <= lastDate)) continue;
     byDate.set(entry.date, [...(byDate.get(entry.date) ?? []), entry]);
   }
-  let value = START_VALUE;
-  return [...byDate.keys()].sort().map((date) => {
-    const change = dailyChange(date, byDate.get(date) ?? []);
+  let value = history.at(-1)?.value ?? START_VALUE;
+  const added = [...byDate.keys()].sort().map((date) => {
+    const dayEntries = byDate.get(date) ?? [];
+    const change = dailyChange(date, dayEntries);
     value *= 1 + change;
-    return { date, value, change };
+    return { date, responses: dayEntries.length, value, change };
   });
+  return [...history, ...added];
 }
 
 export function toTrend(change: number): Trend {

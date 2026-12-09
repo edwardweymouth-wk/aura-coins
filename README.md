@@ -17,7 +17,7 @@ pnpm build
 ## Data
 
 Two Google Sheets feed the site. The deploy workflow refreshes them hourly into
-`data/holdings.json` and `data/feelings.json`.
+`data/holdings.json` and `data/history.json`.
 
 | Sheet                             | Columns                              |
 | --------------------------------- | ------------------------------------ |
@@ -42,3 +42,11 @@ Code: `src/coinValue.ts`. The coin starts at 100.
 4. The value compounds: `value = value x (1 + change)`.
 5. Days with no responses leave the value unchanged.
 6. A person's worth is `coins x value`.
+
+## History
+
+`data/history.json` stores one point per finished day: `date`, `responses`,
+`change`, `value`. The sync adds new finished days and commits them. It never
+changes an earlier day, so the history stays fixed even if you tune the
+algorithm or edit the sheet. Today's responses count after the day ends.
+Raw feelings are never saved in the repo.

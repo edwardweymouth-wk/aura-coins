@@ -1,8 +1,14 @@
-// Pulls two published Google Sheets (CSV) into data/*.json.
+// Pulls two published Google Sheets (CSV).
+// Holdings go to data/holdings.json. Feelings are never saved: finished days
+// are aggregated and appended to data/history.json, which never changes
+// existing days.
 // HOLDINGS_CSV_URL: columns person, coins.
 // FEELINGS_CSV_URL: Google Forms responses. Column 1 is the timestamp,
 // column 2 is the feeling, column 3 is the 1-10 intensity.
-import { writeFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
+
+import { extendHistory } from "../src/coinValue.ts";
+import type { FeelingEntry, ValuePoint } from "../src/types.ts";
 
 function parseCsv(text: string): string[][] {
   const rows: string[][] = [];
@@ -63,11 +69,17 @@ await save(
     coins: Number(coins),
   })),
 );
-await save(
-  "data/feelings.json",
-  (await fetchRows("FEELINGS_CSV_URL")).map(([stamp, feeling, intensity]) => ({
+const feelings: FeelingEntry[] = (await fetchRows("FEELINGS_CSV_URL")).map(
+  ([stamp, feeling, intensity]) => ({
     date: toIsoDate(stamp!),
     feeling: feeling!.trim().toLowerCase(),
     ...(intensity?.trim() && { intensity: Number(intensity) }),
-  })),
+  }),
 );
+const existing: ValuePoint[] = JSON.parse(
+  await readFile("data/history.json", "utf8"),
+);
+const today = new Date().toISOString().slice(0, 10);
+const history = extendHistory(existing, feelings, today);
+await save("data/history.json", history);
+console.log(`history: ${history.length - existing.length} new day(s)`);

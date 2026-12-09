@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  buildHistory,
   dailyChange,
+  extendHistory,
   feelingWeight,
   MAX_DAILY_MOVE,
   START_VALUE,
@@ -47,20 +47,36 @@ describe("dailyChange", () => {
   });
 });
 
-describe("buildHistory", () => {
-  it("starts from START_VALUE and compounds daily changes in date order", () => {
-    const history = buildHistory([
-      { date: "2026-12-02", feeling: "calm" },
-      { date: "2026-12-01", feeling: "happy" },
-    ]);
+describe("extendHistory", () => {
+  const entries = [
+    { date: "2026-12-02", feeling: "calm" },
+    { date: "2026-12-01", feeling: "happy" },
+    { date: "2026-12-03", feeling: "tired" },
+  ];
+
+  it("adds finished days in date order and skips today", () => {
+    const history = extendHistory([], entries, "2026-12-03");
     expect(history.map((p) => p.date)).toEqual(["2026-12-01", "2026-12-02"]);
     const [a, b] = history;
     expect(a?.value).toBeCloseTo(START_VALUE * (1 + (a?.change ?? 0)));
     expect(b?.value).toBeCloseTo((a?.value ?? 0) * (1 + (b?.change ?? 0)));
+    expect(a?.responses).toBe(1);
   });
 
-  it("returns an empty history for no entries", () => {
-    expect(buildHistory([])).toEqual([]);
+  it("never changes existing points and only appends newer days", () => {
+    const first = extendHistory([], entries, "2026-12-02");
+    const next = extendHistory(first, entries, "2026-12-04");
+    expect(next.slice(0, first.length)).toEqual(first);
+    expect(next.map((p) => p.date)).toEqual([
+      "2026-12-01",
+      "2026-12-02",
+      "2026-12-03",
+    ]);
+  });
+
+  it("is stable when run again", () => {
+    const once = extendHistory([], entries, "2026-12-04");
+    expect(extendHistory(once, entries, "2026-12-04")).toEqual(once);
   });
 });
 

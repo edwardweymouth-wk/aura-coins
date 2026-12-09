@@ -8,13 +8,13 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
   pages: write
   id-token: write
 
 concurrency:
   group: pages
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   deploy:
@@ -36,6 +36,15 @@ jobs:
         env:
           HOLDINGS_CSV_URL: ${{ vars.HOLDINGS_CSV_URL }}
           FEELINGS_CSV_URL: ${{ vars.FEELINGS_CSV_URL }}
+      - name: Commit new history days
+        run: |
+          if ! git diff --quiet data/history.json; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add data/history.json
+            git commit -m "Add daily coin value history"
+            git push
+          fi
       - run: pnpm typecheck && pnpm test
       - run: pnpm build
       - uses: actions/upload-pages-artifact@v4

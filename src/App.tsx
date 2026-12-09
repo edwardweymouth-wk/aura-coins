@@ -1,7 +1,7 @@
-import feelings from "../data/feelings.json";
+import history from "../data/history.json";
 import holdings from "../data/holdings.json";
-import { buildHistory, toTrend } from "./coinValue.ts";
-import type { FeelingEntry, Holding, Trend } from "./types.ts";
+import { toTrend } from "./coinValue.ts";
+import type { Holding, Trend, ValuePoint } from "./types.ts";
 
 const ARROW: Record<Trend, string> = {
   rising: "▲ rising",
@@ -9,8 +9,8 @@ const ARROW: Record<Trend, string> = {
   falling: "▼ falling",
 };
 
-const history = buildHistory(feelings as FeelingEntry[]);
-const latest = history.at(-1);
+const series = history as ValuePoint[];
+const latest = series.at(-1);
 const value = latest?.value ?? 100;
 const trend = toTrend(latest?.change ?? 0);
 const board = [...(holdings as Holding[])].sort((a, b) => b.coins - a.coins);
@@ -19,16 +19,16 @@ const fmt = (n: number) =>
   n.toLocaleString(undefined, { maximumFractionDigits: 2 });
 
 function Chart() {
-  if (history.length < 2) return null;
+  if (series.length < 2) return null;
   const w = 600;
   const h = 120;
-  const values = history.map((p) => p.value);
+  const values = series.map((p) => p.value);
   const min = Math.min(...values);
   const max = Math.max(...values);
   const span = max - min || 1;
-  const points = history
+  const line = series
     .map((p, i) => {
-      const x = (i / (history.length - 1)) * w;
+      const x = (i / (series.length - 1)) * w;
       const y = h - ((p.value - min) / span) * (h - 10) - 5;
       return `${x.toFixed(1)},${y.toFixed(1)}`;
     })
@@ -36,7 +36,7 @@ function Chart() {
   return (
     <svg viewBox={`0 0 ${w} ${h}`} role="img" aria-label="Coin value over time">
       <polyline
-        points={points}
+        points={line}
         fill="none"
         stroke="currentColor"
         strokeWidth="2"
