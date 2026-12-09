@@ -1,0 +1,45 @@
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "0 * * * *" # hourly refresh from the Google Sheet
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Sync sheet data
+        if: ${{ vars.COINS_CSV_URL != '' && vars.EMOTIONS_CSV_URL != '' }}
+        run: pnpm sync-data
+        env:
+          COINS_CSV_URL: ${{ vars.COINS_CSV_URL }}
+          EMOTIONS_CSV_URL: ${{ vars.EMOTIONS_CSV_URL }}
+      - run: pnpm typecheck && pnpm test
+      - run: pnpm build
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+      - id: deploy
+        uses: actions/deploy-pages@v4

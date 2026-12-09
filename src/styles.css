@@ -1,0 +1,33 @@
+body {
+  font-family: system-ui, sans-serif;
+  margin: 0;
+  background: #0f1020;
+  color: #eee;
+}
+main {
+  max-width: 640px;
+  margin: 3rem auto;
+  padding: 0 1rem;
+}
+.sub {
+  color: #9a9ab5;
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+th,
+td {
+  text-align: left;
+  padding: 0.6rem;
+  border-bottom: 1px solid #2a2b45;
+}
+.rising {
+  color: #4ade80;
+}
+.falling {
+  color: #f87171;
+}
+.steady {
+  color: #9a9ab5;
+}
