@@ -1,40 +1,172 @@
+:root {
+  --black: #0d0f14;
+  --gold: #d9aa52;
+  --gold-dim: #8a6a2f;
+  --cream: #f3e6c4;
+  --rose: #d1634b;
+  --display: "Limelight", "Didot", "Bodoni 72", Georgia, serif;
+  --body: "Poiret One", "Didot", "Bodoni 72", Georgia, serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
 body {
-  font-family: system-ui, sans-serif;
   margin: 0;
-  background: #0f1020;
-  color: #eee;
+  color: var(--cream);
+  font-family: var(--body);
+  font-size: 1.15rem;
+  background:
+    repeating-conic-gradient(
+        from -45deg at 50% 0%,
+        rgb(217 170 82 / 0.1) 0deg 4deg,
+        transparent 4deg 9deg
+      )
+      top / 100% 560px no-repeat,
+    var(--black);
 }
+
 main {
-  max-width: 640px;
-  margin: 3rem auto;
-  padding: 0 1rem;
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 2rem 1rem 4rem;
 }
+
+header {
+  text-align: center;
+}
+.logo {
+  width: 200px;
+  height: auto;
+}
+
+h1 {
+  margin: 0.25rem 0 0;
+  font-family: var(--display);
+  font-weight: 400;
+  font-size: 2.6rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--gold);
+}
+
 .sub {
-  color: #9a9ab5;
+  margin: 0.5rem 0 0;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  font-size: 0.95rem;
+  color: var(--cream);
 }
+
+.rule {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 1.5rem 0 2rem;
+}
+.rule span {
+  flex: 1;
+  height: 1px;
+  background: var(--gold);
+}
+.rule i {
+  width: 12px;
+  height: 12px;
+  background: var(--gold);
+  transform: rotate(45deg);
+}
+
+/* Gold frame with stepped (chamfered) corners. */
+.frame {
+  --cut: 22px;
+  margin-bottom: 2rem;
+  padding: 2px;
+  background: var(--gold);
+  clip-path: polygon(
+    var(--cut) 0,
+    calc(100% - var(--cut)) 0,
+    100% var(--cut),
+    100% calc(100% - var(--cut)),
+    calc(100% - var(--cut)) 100%,
+    var(--cut) 100%,
+    0 calc(100% - var(--cut)),
+    0 var(--cut)
+  );
+}
+.inner {
+  --cut: 20px;
+  padding: 1.75rem 1.5rem;
+  background: var(--black);
+  outline: 1px solid var(--gold-dim);
+  outline-offset: -9px;
+  clip-path: polygon(
+    var(--cut) 0,
+    calc(100% - var(--cut)) 0,
+    100% var(--cut),
+    100% calc(100% - var(--cut)),
+    calc(100% - var(--cut)) 100%,
+    var(--cut) 100%,
+    0 calc(100% - var(--cut)),
+    0 var(--cut)
+  );
+}
+
+.price {
+  text-align: center;
+}
+.label {
+  letter-spacing: 0.3em;
+  text-transform: uppercase;
+  font-size: 0.9rem;
+  color: var(--gold);
+}
+.value {
+  font-family: var(--display);
+  font-size: 4.5rem;
+  line-height: 1.1;
+  color: var(--cream);
+}
+.change {
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+.price svg {
+  width: 100%;
+  height: auto;
+  margin-top: 1rem;
+}
+
 table {
   width: 100%;
   border-collapse: collapse;
 }
+th {
+  font-weight: 400;
+  letter-spacing: 0.25em;
+  text-transform: uppercase;
+  font-size: 0.85rem;
+  color: var(--gold);
+}
 th,
 td {
   text-align: left;
-  padding: 0.6rem;
-  border-bottom: 1px solid #2a2b45;
+  padding: 0.7rem 0.6rem;
+  border-bottom: 1px solid var(--gold-dim);
 }
+tbody tr:last-child td {
+  border-bottom: 0;
+}
+.num {
+  text-align: right;
+}
+
 .rising {
-  color: #4ade80;
+  color: var(--gold);
 }
 .falling {
-  color: #f87171;
+  color: var(--rose);
 }
 .steady {
-  color: #9a9ab5;
-}
-.price {
-  margin: 1.5rem 0;
-}
-.value {
-  font-size: 3rem;
-  font-weight: 700;
+  color: var(--cream);
 }

@@ -3,6 +3,9 @@ import { createRoot } from "react-dom/client";
 
 import { App } from "./App.tsx";
 
+import "@fontsource/limelight";
+import "@fontsource/poiret-one";
+
 import "./styles.css";
 
 createRoot(document.getElementById("root")!).render(

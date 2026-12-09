@@ -48,40 +48,63 @@ function Chart() {
 export function App() {
   return (
     <main>
-      <h1>Aura Coins</h1>
-      <p className="sub">One coin. Its value follows how Workiva feels.</p>
-      <section className="price">
-        <div className="value">{fmt(value)}</div>
-        <div className={trend}>
-          {ARROW[trend]}
-          {latest
-            ? ` (${latest.change >= 0 ? "+" : ""}${fmt(latest.change * 100)}% on ${latest.date})`
-            : ""}
+      <header>
+        <img
+          className="logo"
+          src={`${import.meta.env.BASE_URL}logo.webp`}
+          alt="Aura Coins logo"
+          width="200"
+          height="200"
+        />
+        <h1>Aura Coins</h1>
+        <p className="sub">One coin. Its value follows how Workiva feels.</p>
+        <div className="rule" aria-hidden="true">
+          <span />
+          <i />
+          <span />
         </div>
-        <div className={trend}>
-          <Chart />
+      </header>
+
+      <section className="frame">
+        <div className="inner price">
+          <div className="label">Current value</div>
+          <div className="value">{fmt(value)}</div>
+          <div className={`change ${trend}`}>
+            {ARROW[trend]}
+            {latest
+              ? ` · ${latest.change >= 0 ? "+" : ""}${fmt(latest.change * 100)}% on ${latest.date}`
+              : " · no finished days yet"}
+          </div>
+          <div className={trend}>
+            <Chart />
+          </div>
         </div>
       </section>
-      <table>
-        <thead>
-          <tr>
-            <th>#</th>
-            <th>Person</th>
-            <th>Coins</th>
-            <th>Worth</th>
-          </tr>
-        </thead>
-        <tbody>
-          {board.map((h, i) => (
-            <tr key={h.person}>
-              <td>{i + 1}</td>
-              <td>{h.person}</td>
-              <td>{h.coins}</td>
-              <td>{fmt(h.coins * value)}</td>
-            </tr>
-          ))}
-        </tbody>
-      </table>
+
+      <section className="frame">
+        <div className="inner">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Person</th>
+                <th className="num">Coins</th>
+                <th className="num">Worth</th>
+              </tr>
+            </thead>
+            <tbody>
+              {board.map((h, i) => (
+                <tr key={h.person}>
+                  <td>{i + 1}</td>
+                  <td>{h.person}</td>
+                  <td className="num">{fmt(h.coins)}</td>
+                  <td className="num">{fmt(h.coins * value)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
     </main>
   );
 }
