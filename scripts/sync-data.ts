@@ -49,6 +49,15 @@ function toIsoDate(stamp: string): string {
   throw new Error(`Unreadable date: ${stamp}`);
 }
 
+/** Sheets exports formatted numbers, such as "1,000.00". */
+function toNumber(text: string, person: string): number {
+  const n = Number(text.replace(/,/g, "").trim());
+  if (!Number.isFinite(n)) {
+    throw new Error(`Bad coin count for ${person}: "${text}"`);
+  }
+  return n;
+}
+
 async function fetchRows(envName: string): Promise<string[][]> {
   const url = process.env[envName];
   if (!url) throw new Error(`${envName} is not set`);
@@ -66,7 +75,7 @@ await save(
   "data/holdings.json",
   (await fetchRows("HOLDINGS_CSV_URL")).map(([person, coins]) => ({
     person: person!.trim(),
-    coins: Number(coins),
+    coins: toNumber(coins!, person!),
   })),
 );
 const feelings: FeelingEntry[] = (await fetchRows("FEELINGS_CSV_URL")).map(
