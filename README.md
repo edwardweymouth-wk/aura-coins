@@ -48,5 +48,7 @@ Code: `src/coinValue.ts`. The coin starts at 100.
 `data/history.json` stores one point per finished day: `date`, `responses`,
 `change`, `value`. The sync adds new finished days and commits them. It never
 changes an earlier day, so the history stays fixed even if you tune the
-algorithm or edit the sheet. Today's responses count after the day ends.
+algorithm or edit the sheet. Today's responses count after the day ends at local midnight. The zone is
+`America/Chicago`. Set the `SITE_TIMEZONE` variable to change it. Set the form's
+sheet to the same zone (File > Settings).
 Raw feelings are never saved in the repo.
