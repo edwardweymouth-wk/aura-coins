@@ -57,7 +57,7 @@ export function App() {
           height="200"
         />
         <h1>Aura Coins</h1>
-        <p className="sub">One coin. Its value follows how Workiva feels.</p>
+        <p className="sub">One Coin. Many Feels.</p>
         <div className="rule" aria-hidden="true">
           <span />
           <i />
