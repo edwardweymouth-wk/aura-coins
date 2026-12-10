@@ -12,7 +12,8 @@
     "format": "oxfmt .",
     "lint": "oxlint",
     "lint:fix": "oxlint --fix",
-    "sync-data": "node scripts/sync-data.ts"
+    "sync-data": "node scripts/sync-data.ts",
+    "update-ledger": "node scripts/update-ledger.ts"
   },
   "dependencies": {
     "@fontsource/limelight": "^5.3.1",

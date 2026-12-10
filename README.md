@@ -52,3 +52,26 @@ algorithm or edit the sheet. Today's responses count after the day ends at local
 `America/Chicago`. Set the `SITE_TIMEZONE` variable to change it. Set the form's
 sheet to the same zone (File > Settings).
 Raw feelings are never saved in the repo.
+
+## Slack coins
+
+Reacting to a Slack message with `:aura-coin:` gives that message's author one coin.
+`scripts/update-ledger.ts` runs hourly in the deploy workflow. It does nothing
+until `SLACK_BOT_TOKEN` is set.
+
+Rules (`scripts/ledger.ts`):
+
+- The admin (`SLACK_ADMIN_USER_ID`) is the treasury. The admin never holds coins.
+- Each admin reaction mints 1 coin, up to `MAX_SUPPLY` (default 100) in total.
+- Everyone else gives 1 coin per reaction, and only with a balance of 1 or more.
+- No self-gifts. Bot posts and the admin's own messages cannot receive coins.
+- Every reaction is recorded once in a private ledger sheet, accepted or rejected.
+  Slack gives no reaction time, so the ledger time is when the job first saw it.
+  Removing a reaction later does not take the coin back.
+- The job rebuilds the holdings sheet from the full ledger on each run.
+  It overwrites `A2:B` of the holdings tab.
+- Only top-level messages from the last 7 days are read. Thread replies are not.
+
+Setup values: secrets `SLACK_BOT_TOKEN`, `GOOGLE_SERVICE_ACCOUNT_JSON`. Variables
+`SLACK_CHANNEL_IDS`, `SLACK_ADMIN_USER_ID`, `LEDGER_SHEET_ID`, `HOLDINGS_SHEET_ID`,
+and optionally `HOLDINGS_TAB` (default `Sheet1`).

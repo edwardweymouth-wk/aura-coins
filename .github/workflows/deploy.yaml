@@ -22,6 +22,8 @@ jobs:
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
+    env:
+      SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -30,6 +32,17 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - name: Update ledger from Slack
+        if: ${{ env.SLACK_BOT_TOKEN != '' }}
+        run: pnpm update-ledger
+        env:
+          SLACK_BOT_TOKEN: ${{ secrets.SLACK_BOT_TOKEN }}
+          GOOGLE_SERVICE_ACCOUNT_JSON: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_JSON }}
+          SLACK_CHANNEL_IDS: ${{ vars.SLACK_CHANNEL_IDS }}
+          SLACK_ADMIN_USER_ID: ${{ vars.SLACK_ADMIN_USER_ID }}
+          LEDGER_SHEET_ID: ${{ vars.LEDGER_SHEET_ID }}
+          HOLDINGS_SHEET_ID: ${{ vars.HOLDINGS_SHEET_ID }}
+          HOLDINGS_TAB: ${{ vars.HOLDINGS_TAB }}
       - name: Sync sheet data
         if: ${{ vars.HOLDINGS_CSV_URL != '' && vars.FEELINGS_CSV_URL != '' }}
         run: pnpm sync-data
