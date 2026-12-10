@@ -17,11 +17,11 @@ const need = (name: string) => {
 };
 
 const adminId = need("SLACK_ADMIN_USER_ID");
-const emoji = process.env["SLACK_COIN_EMOJI"] ?? "aura-coin";
-const maxSupply = Number(process.env["MAX_SUPPLY"] ?? 100);
-const lookback = Number(process.env["LOOKBACK_DAYS"] ?? 7);
-const ledgerTab = process.env["LEDGER_TAB"] ?? "ledger";
-const holdingsTab = process.env["HOLDINGS_TAB"] ?? "Sheet1";
+const emoji = process.env["SLACK_COIN_EMOJI"] || "aura-coin";
+const maxSupply = Number(process.env["MAX_SUPPLY"] || 100);
+const lookback = Number(process.env["LOOKBACK_DAYS"] || 7);
+const ledgerTab = process.env["LEDGER_TAB"] || "ledger";
+const holdingsTab = process.env["HOLDINGS_TAB"] || "Sheet1";
 
 const token = await getAccessToken(
   JSON.parse(need("GOOGLE_SERVICE_ACCOUNT_JSON")),

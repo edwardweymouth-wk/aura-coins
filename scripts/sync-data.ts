@@ -82,7 +82,7 @@ if (process.env["GIFTS_CSV_URL"]) {
     await fetchRows("GIFTS_CSV_URL"),
     {
       adminName,
-      maxSupply: Number(process.env["MAX_SUPPLY"] ?? 100),
+      maxSupply: Number(process.env["MAX_SUPPLY"] || 100),
     },
   );
   for (const r of rejected)
@@ -109,7 +109,7 @@ const existing: ValuePoint[] = JSON.parse(
   await readFile("data/history.json", "utf8"),
 );
 // A day is final after local midnight. Set SITE_TIMEZONE to change the zone.
-const timeZone = process.env["SITE_TIMEZONE"] ?? "America/Chicago";
+const timeZone = process.env["SITE_TIMEZONE"] || "America/Chicago";
 const today = new Date().toLocaleDateString("en-CA", { timeZone });
 const history = extendHistory(existing, feelings, today);
 await save("data/history.json", history);
