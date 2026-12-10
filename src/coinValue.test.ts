@@ -47,6 +47,47 @@ describe("dailyChange", () => {
   });
 });
 
+describe("dailyChange spam resistance", () => {
+  const day = "2026-12-01";
+  const many = (feeling: string, n: number, intensity = 10) =>
+    Array.from({ length: n }, () => ({ date: day, feeling, intensity }));
+  const w = (f: string) => feelingWeight(day, f);
+
+  it("counts repeats of one feeling as sqrt(n) votes", () => {
+    const entries = [...many("happy", 100), ...many("tired", 1)];
+    const expected = ((10 * w("happy") + 1 * w("tired")) / 11) * MAX_DAILY_MOVE;
+    expect(dailyChange(day, entries)).toBeCloseTo(expected);
+  });
+
+  it("gives the same result for 1 or 100 copies of the only feeling", () => {
+    expect(dailyChange(day, many("happy", 100))).toBeCloseTo(
+      dailyChange(day, many("happy", 1)),
+    );
+  });
+
+  it("limits spam to far less than its plain-mean share", () => {
+    const others = ["calm", "tired", "bored", "sad"].flatMap((f) => many(f, 1));
+    const spam = many("happy", 100);
+    const damped = dailyChange(day, [...spam, ...others]);
+    const plainShare = 100 / 104;
+    const dampedShare = 10 / 14;
+    expect(dampedShare).toBeLessThan(plainShare);
+    const othersMean =
+      others.reduce((s, e) => s + w(e.feeling), 0) / others.length;
+    const expected =
+      (dampedShare * w("happy") + (1 - dampedShare) * othersMean) *
+      MAX_DAILY_MOVE;
+    expect(damped).toBeCloseTo(expected);
+  });
+
+  it("changes weights when a salt is set and keeps them without one", () => {
+    expect(feelingWeight(day, "happy", "x")).not.toBe(
+      feelingWeight(day, "happy"),
+    );
+    expect(feelingWeight(day, "happy", "")).toBe(feelingWeight(day, "happy"));
+  });
+});
+
 describe("extendHistory", () => {
   const entries = [
     { date: "2026-12-02", feeling: "calm" },

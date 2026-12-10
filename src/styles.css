@@ -4,6 +4,7 @@
   --gold-dim: #8a6a2f;
   --cream: #f3e6c4;
   --rose: #d1634b;
+  --black-dull: #16181d;
   --display: "Limelight", "Didot", "Bodoni 72", Georgia, serif;
   --body: "Poiret One", "Didot", "Bodoni 72", Georgia, serif;
 }
@@ -112,31 +113,6 @@ h1 {
   );
 }
 
-.price {
-  text-align: center;
-}
-.label {
-  letter-spacing: 0.3em;
-  text-transform: uppercase;
-  font-size: 0.9rem;
-  color: var(--gold);
-}
-.value {
-  font-family: var(--display);
-  font-size: 4.5rem;
-  line-height: 1.1;
-  color: var(--cream);
-}
-.change {
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-}
-.price svg {
-  width: 100%;
-  height: auto;
-  margin-top: 1rem;
-}
-
 table {
   width: 100%;
   border-collapse: collapse;
@@ -159,64 +135,4 @@ tbody tr:last-child td {
 }
 .num {
   text-align: right;
-}
-
-.rising {
-  color: var(--gold);
-}
-.falling {
-  color: var(--rose);
-}
-.steady {
-  color: var(--cream);
-}
-
-/* Motion: slow glow on a rising arrow, one shine across the value box on load. */
-.price {
-  position: relative;
-  overflow: hidden;
-}
-.price::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background: linear-gradient(
-    105deg,
-    transparent 40%,
-    rgb(243 230 196 / 0.22) 50%,
-    transparent 60%
-  );
-  transform: translateX(-100%);
-  animation: shine 1.8s ease-out 0.5s 1 forwards;
-}
-@keyframes shine {
-  to {
-    transform: translateX(100%);
-  }
-}
-
-.rising .arrow {
-  display: inline-block;
-  animation: glow 4s ease-in-out infinite;
-}
-@keyframes glow {
-  0%,
-  100% {
-    text-shadow: 0 0 2px rgb(217 170 82 / 0.3);
-    opacity: 0.85;
-  }
-  50% {
-    text-shadow:
-      0 0 10px rgb(217 170 82 / 0.9),
-      0 0 22px rgb(217 170 82 / 0.5);
-    opacity: 1;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .price::after,
-  .rising .arrow {
-    animation: none;
-  }
 }

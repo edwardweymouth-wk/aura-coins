@@ -111,6 +111,11 @@ const existing: ValuePoint[] = JSON.parse(
 // A day is final after local midnight. Set SITE_TIMEZONE to change the zone.
 const timeZone = process.env["SITE_TIMEZONE"] || "America/Chicago";
 const today = new Date().toLocaleDateString("en-CA", { timeZone });
-const history = extendHistory(existing, feelings, today);
+const history = extendHistory(
+  existing,
+  feelings,
+  today,
+  process.env["WEIGHT_SALT"] || "",
+);
 await save("data/history.json", history);
 console.log(`history: ${history.length - existing.length} new day(s)`);

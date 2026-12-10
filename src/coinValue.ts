@@ -29,11 +29,18 @@ function mulberry32(seed: number): () => number {
 
 /**
  * The value of a feeling on a given day, in [-1, 1].
- * Seeded by date + feeling, so every visitor sees the same result and the
- * value of a feeling changes from day to day.
+ * Seeded by date + feeling (+ an optional secret salt), so every run gives the
+ * same result and the value of a feeling changes from day to day. Without a
+ * salt, anyone can read this file and predict the best feeling to spam. Set
+ * the WEIGHT_SALT secret to keep the weights unpredictable.
  */
-export function feelingWeight(date: string, feeling: string): number {
-  const rand = mulberry32(hash(`${date}|${feeling.trim().toLowerCase()}`));
+export function feelingWeight(
+  date: string,
+  feeling: string,
+  salt = "",
+): number {
+  const key = `${date}|${feeling.trim().toLowerCase()}`;
+  const rand = mulberry32(hash(salt ? `${salt}|${key}` : key));
   return rand() * 2 - 1;
 }
 
@@ -45,16 +52,36 @@ function intensityFactor(intensity: number | undefined): number {
   return n / 10;
 }
 
-/** Mean intensity-scaled feeling weight of one day's responses, as a coin value change. */
-export function dailyChange(date: string, entries: FeelingEntry[]): number {
-  if (entries.length === 0) return 0;
-  const mean =
-    entries.reduce(
-      (sum, e) =>
-        sum + feelingWeight(date, e.feeling) * intensityFactor(e.intensity),
-      0,
-    ) / entries.length;
-  return mean * MAX_DAILY_MOVE;
+/**
+ * A day's coin value change, with diminishing returns for repeated feelings.
+ *
+ * Responses are grouped by feeling. Each group votes with its mean
+ * intensity-scaled weight, and its vote counts sqrt(n) times. So 100 copies of
+ * one feeling count as 10 votes, not 100, and extra copies change nothing
+ * about the group's own mean. A day with one response per feeling is the plain
+ * mean, as before.
+ */
+export function dailyChange(
+  date: string,
+  entries: FeelingEntry[],
+  salt = "",
+): number {
+  const groups = new Map<string, FeelingEntry[]>();
+  for (const e of entries) {
+    const feeling = e.feeling.trim().toLowerCase();
+    groups.set(feeling, [...(groups.get(feeling) ?? []), e]);
+  }
+  let total = 0;
+  let votes = 0;
+  for (const [feeling, group] of groups) {
+    const mean =
+      group.reduce((sum, e) => sum + intensityFactor(e.intensity), 0) /
+      group.length;
+    const count = Math.sqrt(group.length);
+    total += count * mean * feelingWeight(date, feeling, salt);
+    votes += count;
+  }
+  return votes === 0 ? 0 : (total / votes) * MAX_DAILY_MOVE;
 }
 
 /**
@@ -66,6 +93,7 @@ export function extendHistory(
   history: ValuePoint[],
   entries: FeelingEntry[],
   today: string,
+  salt = "",
 ): ValuePoint[] {
   const lastDate = history.at(-1)?.date;
   const byDate = new Map<string, FeelingEntry[]>();
@@ -76,7 +104,7 @@ export function extendHistory(
   let value = history.at(-1)?.value ?? START_VALUE;
   const added = [...byDate.keys()].sort().map((date) => {
     const dayEntries = byDate.get(date) ?? [];
-    const change = dailyChange(date, dayEntries);
+    const change = dailyChange(date, dayEntries, salt);
     value *= 1 + change;
     return { date, responses: dayEntries.length, value, change };
   });

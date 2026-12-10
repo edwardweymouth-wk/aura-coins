@@ -51,6 +51,7 @@ jobs:
           ADMIN_NAME: ${{ vars.ADMIN_NAME }}
           MAX_SUPPLY: ${{ vars.MAX_SUPPLY }}
           FEELINGS_CSV_URL: ${{ vars.FEELINGS_CSV_URL }}
+          WEIGHT_SALT: ${{ secrets.WEIGHT_SALT }}
       - name: Commit new history days
         run: |
           if ! git diff --quiet data/history.json; then
