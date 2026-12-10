@@ -1,14 +1,18 @@
 // Pulls two published Google Sheets (CSV).
-// Holdings go to data/holdings.json. Feelings are never saved: finished days
+// Gifts become data/holdings.json. Feelings are never saved: finished days
 // are aggregated and appended to data/history.json, which never changes
 // existing days.
-// HOLDINGS_CSV_URL: columns person, coins.
+// Holdings come from one of two places:
+//   GIFTS_CSV_URL (hand-kept): columns date, giver, receiver, note, oldest first.
+//     Also needs ADMIN_NAME (the treasury person). MAX_SUPPLY defaults to 100.
+//   HOLDINGS_CSV_URL: columns person, coins. The Slack job (update-ledger.ts) writes it.
 // FEELINGS_CSV_URL: Google Forms responses. Column 1 is the timestamp,
 // column 2 is the feeling, column 3 is the 1-10 intensity.
 import { readFile, writeFile } from "node:fs/promises";
 
 import { extendHistory } from "../src/coinValue.ts";
 import type { FeelingEntry, ValuePoint } from "../src/types.ts";
+import { resolveGifts } from "./gifts.ts";
 
 function parseCsv(text: string): string[][] {
   const rows: string[][] = [];
@@ -71,13 +75,29 @@ async function save(out: string, data: unknown[]) {
   console.log(`${out}: ${data.length} rows`);
 }
 
-await save(
-  "data/holdings.json",
-  (await fetchRows("HOLDINGS_CSV_URL")).map(([person, coins]) => ({
-    person: person!.trim(),
-    coins: toNumber(coins!, person!),
-  })),
-);
+if (process.env["GIFTS_CSV_URL"]) {
+  const adminName = process.env["ADMIN_NAME"];
+  if (!adminName) throw new Error("ADMIN_NAME is not set");
+  const { holdings, rejected } = resolveGifts(
+    await fetchRows("GIFTS_CSV_URL"),
+    {
+      adminName,
+      maxSupply: Number(process.env["MAX_SUPPLY"] ?? 100),
+    },
+  );
+  for (const r of rejected)
+    console.log(`gifts row ${r.row} ignored: ${r.reason}`);
+  await save("data/holdings.json", holdings);
+} else {
+  await save(
+    "data/holdings.json",
+    (await fetchRows("HOLDINGS_CSV_URL")).map(([person, coins]) => ({
+      person: person!.trim(),
+      coins: toNumber(coins!, person!),
+    })),
+  );
+}
+
 const feelings: FeelingEntry[] = (await fetchRows("FEELINGS_CSV_URL")).map(
   ([stamp, feeling, intensity]) => ({
     date: toIsoDate(stamp!),
