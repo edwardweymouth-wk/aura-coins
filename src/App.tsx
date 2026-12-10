@@ -3,10 +3,10 @@ import holdings from "../data/holdings.json";
 import { toTrend } from "./coinValue.ts";
 import type { Holding, Trend, ValuePoint } from "./types.ts";
 
-const ARROW: Record<Trend, string> = {
-  rising: "▲ rising",
-  steady: "▬ steady",
-  falling: "▼ falling",
+const ARROW: Record<Trend, { symbol: string; label: string }> = {
+  rising: { symbol: "▲", label: "rising" },
+  steady: { symbol: "▬", label: "steady" },
+  falling: { symbol: "▼", label: "falling" },
 };
 
 const series = history as ValuePoint[];
@@ -70,7 +70,10 @@ export function App() {
           <div className="label">Current value</div>
           <div className="value">{fmt(value)}</div>
           <div className={`change ${trend}`}>
-            {ARROW[trend]}
+            <span className="arrow" aria-hidden="true">
+              {ARROW[trend].symbol}
+            </span>{" "}
+            {ARROW[trend].label}
             {latest
               ? ` · ${latest.change >= 0 ? "+" : ""}${fmt(latest.change * 100)}% on ${latest.date}`
               : " · no finished days yet"}
@@ -89,7 +92,7 @@ export function App() {
                 <th>#</th>
                 <th>Person</th>
                 <th className="num">Coins</th>
-                <th className="num">Worth</th>
+                <th className="num">Aura</th>
               </tr>
             </thead>
             <tbody>

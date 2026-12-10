@@ -170,3 +170,53 @@ tbody tr:last-child td {
 .steady {
   color: var(--cream);
 }
+
+/* Motion: slow glow on a rising arrow, one shine across the value box on load. */
+.price {
+  position: relative;
+  overflow: hidden;
+}
+.price::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    105deg,
+    transparent 40%,
+    rgb(243 230 196 / 0.22) 50%,
+    transparent 60%
+  );
+  transform: translateX(-100%);
+  animation: shine 1.8s ease-out 0.5s 1 forwards;
+}
+@keyframes shine {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+.rising .arrow {
+  display: inline-block;
+  animation: glow 4s ease-in-out infinite;
+}
+@keyframes glow {
+  0%,
+  100% {
+    text-shadow: 0 0 2px rgb(217 170 82 / 0.3);
+    opacity: 0.85;
+  }
+  50% {
+    text-shadow:
+      0 0 10px rgb(217 170 82 / 0.9),
+      0 0 22px rgb(217 170 82 / 0.5);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .price::after,
+  .rising .arrow {
+    animation: none;
+  }
+}

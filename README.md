@@ -41,7 +41,7 @@ Code: `src/coinValue.ts`. The coin starts at 100.
 3. The day's change is the mean scaled weight of that day's responses times 10%.
 4. The value compounds: `value = value x (1 + change)`.
 5. Days with no responses leave the value unchanged.
-6. A person's worth is `coins x value`.
+6. A person's Aura is `coins x value`. Coins have no real-world value. They trade only for Aura.
 
 ## History
 
