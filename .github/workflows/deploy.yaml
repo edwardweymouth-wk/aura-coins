@@ -4,7 +4,9 @@ on:
   push:
     branches: [main]
   schedule:
-    - cron: "0 * * * *" # hourly refresh from the Google Sheet
+    # Best effort: GitHub delays or skips scheduled runs, and the top of the hour is busiest.
+    - cron: "23 * * * *" # refresh from the Google Sheet
+    - cron: "10 6 * * *" # just after midnight Central (CST), to lock the finished day
   workflow_dispatch:
 
 permissions:
